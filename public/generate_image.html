@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+
+<body>
+    <canvas id="c" width="1550" height="1100"></canvas>
+    <script>
+        const canvas = document.getElementById('c');
+        const ctx = canvas.getContext('2d');
+        // Clear (transparent)
+        ctx.clearRect(0, 0, 1550, 1100);
+
+        // Draw 10px red border
+        // An easy way to get exactly 10px inner border is to use a 20px line width 
+        // and draw the rect along the edge. The outer 10px will be clipped.
+        ctx.strokeStyle = 'red';
+        ctx.lineWidth = 20;
+        ctx.strokeRect(0, 0, 1550, 1100);
+
+        window.imageDataUrl = canvas.toDataURL('image/png');
+    </script>
+</body>
+
+</html>

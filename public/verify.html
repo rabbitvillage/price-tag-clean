@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>信箱驗證 - 價格牌編輯器</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="1280x1280" href="/images/icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- 共用 Tailwind 配置 -->
+    <script src="/js/tailwind-config.js"></script>
+
+    <!-- 共用設計系統 CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="bg-fill-secondary min-h-screen font-sans text-charcoal flex flex-col items-center justify-center p-6">
+
+    <div
+        class="glass-card w-full max-w-md p-8 md:p-10 rounded-3xl shadow-xl border border-white/40 text-center relative overflow-hidden">
+
+        <!-- 背景裝飾 -->
+        <div class="absolute -top-20 -right-20 w-40 h-40 bg-tint/10 rounded-full blur-3xl z-0 pointer-events-none">
+        </div>
+        <div
+            class="absolute -bottom-20 -left-20 w-40 h-40 bg-amber-500/10 rounded-full blur-3xl z-0 pointer-events-none">
+        </div>
+
+        <div class="relative z-10">
+            <!-- Loading 狀態 -->
+            <div id="loading-state" class="flex flex-col items-center">
+                <div class="w-16 h-16 border-4 border-tint border-t-transparent rounded-full animate-spin mb-6"></div>
+                <h2 class="text-2xl font-bold text-charcoal mb-2">正在驗證您的信箱...</h2>
+                <p class="text-charcoal-light">請稍候，這只需要幾秒鐘的時間。</p>
+            </div>
+
+            <!-- 成功狀態 -->
+            <div id="success-state" class="flex flex-col items-center hidden">
+                <div
+                    class="w-20 h-20 bg-green-100 text-green-500 rounded-full flex items-center justify-center mb-6 shadow-inner">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7">
+                        </path>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-charcoal mb-3">信箱驗證成功！</h2>
+                <p id="success-email" class="text-charcoal-light mb-8 font-medium"></p>
+                <a href="/?mode=login"
+                    class="btn-primary w-full py-3.5 rounded-xl font-medium tracking-wide shadow-md transition-all">
+                    立即登入體驗
+                </a>
+            </div>
+
+            <!-- 錯誤狀態 -->
+            <div id="error-state" class="flex flex-col items-center hidden">
+                <div
+                    class="w-20 h-20 bg-red-100 text-red-500 rounded-full flex items-center justify-center mb-6 shadow-inner">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                            d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-charcoal mb-3">驗證失敗</h2>
+                <p id="error-message" class="text-charcoal-light mb-8">此連結可能已經過期或無效。</p>
+                <a href="/?mode=register"
+                    class="btn-secondary w-full py-3.5 rounded-xl font-medium tracking-wide shadow-sm hover:shadow-md transition-all">
+                    返回重新註冊 / 登入
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const token = urlParams.get('token');
+
+            const loadingState = document.getElementById('loading-state');
+            const successState = document.getElementById('success-state');
+            const errorState = document.getElementById('error-state');
+            const errorMessage = document.getElementById('error-message');
+            const successEmail = document.getElementById('success-email');
+
+            if (!token) {
+                loadingState.classList.add('hidden');
+                errorState.classList.remove('hidden');
+                errorMessage.textContent = '找不到驗證碼，請確認網址是否完整，或重新發送驗證信。';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/verify-email', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token })
+                });
+
+                const data = await response.json();
+
+                // 隱藏 loading
+                loadingState.classList.add('hidden');
+
+                if (response.ok) {
+                    successState.classList.remove('hidden');
+                    successEmail.textContent = data.email;
+                } else {
+                    errorState.classList.remove('hidden');
+                    errorMessage.textContent = data.error || '驗證失敗，請再試一次。';
+                }
+            } catch (err) {
+                loadingState.classList.add('hidden');
+                errorState.classList.remove('hidden');
+                errorMessage.textContent = '連線伺服器失敗，請稍後再試。';
+                console.error(err);
+            }
+        });
+    </script>
+</body>
+
+</html>

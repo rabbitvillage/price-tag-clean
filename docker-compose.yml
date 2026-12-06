@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  # Node.js 應用
+  app:
+    build: .
+    container_name: price-tag-app
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    env_file: .env
+    ports:
+      - "${HOST_PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=postgresql://pricetag:${DB_PASSWORD}@db:5432/price_tag_editor
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRES_IN=7d
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
+      - STRIPE_MONTHLY_PRICE_ID=${STRIPE_MONTHLY_PRICE_ID}
+      - STRIPE_YEARLY_PRICE_ID=${STRIPE_YEARLY_PRICE_ID}
+      - ADMIN_SECRET=${ADMIN_SECRET}
+      - RESEND_API_KEY=${RESEND_API_KEY}
+      - APP_URL=${APP_URL:-http://localhost:3000}
+      - MAIL_FROM=${MAIL_FROM:-}
+    volumes:
+      - ./uploads:/app/uploads # 持久化上傳檔案
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - price-tag-network
+
+  # PostgreSQL 資料庫
+  db:
+    image: postgres@sha256:1d1095b0503145be79c79239372aefadfacf6b7c33c9245bbf99ce4b6b89c737
+    container_name: price-tag-db
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - POSTGRES_DB=price_tag_editor
+      - POSTGRES_USER=pricetag
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U pricetag -d price_tag_editor" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - price-tag-network
+
+networks:
+  price-tag-network:
+    driver: bridge
+
+volumes:
+  pgdata:

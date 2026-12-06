@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>訂閱方案 - 價格牌編輯器</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="1280x1280" href="/images/icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+    <meta name="description" content="選擇適合您的訂閱方案，解鎖無限制的價格牌編輯功能">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- 共用 Tailwind 配置 -->
+    <script src="/js/tailwind-config.js"></script>
+
+    <!-- 共用設計系統 CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+
+    <style>
+        /* Pricing Page 專用樣式 — Apple HIG */
+        .pricing-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--separator);
+            transition: all 0.4s var(--ease-apple);
+            box-shadow: var(--shadow-card);
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .pricing-card.active {
+            border-color: var(--tint);
+            border-width: 2px;
+            box-shadow: 0 4px 24px rgba(0, 122, 255, 0.12);
+        }
+
+        .pricing-card.recommended {
+            position: relative;
+        }
+
+        .billing-toggle {
+            background: var(--fill-primary);
+            transition: background 0.3s var(--ease-apple);
+        }
+
+        .billing-toggle.yearly {
+            background: var(--tint);
+        }
+
+        .billing-toggle-thumb {
+            transition: transform 0.3s var(--ease-apple);
+        }
+
+        .billing-toggle.yearly .billing-toggle-thumb {
+            transform: translateX(28px);
+        }
+
+        .btn-primary {
+            background: var(--tint);
+            color: white;
+            transition: all 0.25s var(--ease-apple);
+        }
+
+        .btn-primary:hover {
+            background: var(--tint-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.25);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            border: 1.5px solid var(--separator-opaque);
+            color: var(--label-primary);
+            background: var(--bg-primary);
+            transition: all 0.25s var(--ease-apple);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--tint);
+            color: var(--tint);
+            background: var(--tint-light);
+        }
+
+        .feature-check {
+            color: var(--tint);
+        }
+
+        .feature-cross {
+            color: var(--system-red);
+        }
+
+        .status-banner {
+            animation: fadeInUp 0.4s var(--ease-apple);
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-cream-100 min-h-screen font-sans text-charcoal">
+
+    <!-- 導航欄 -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-cream-200/95 backdrop-blur-lg border-b border-amber-light">
+        <div class="max-w-7xl mx-auto px-6 py-2.5 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-3 cursor-pointer">
+                <svg class="w-6 h-6 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z">
+                    </path>
+                </svg>
+                <span class="text-xl font-bold">價格牌編輯器</span>
+            </a>
+            <div class="flex items-center gap-4">
+                <a href="/" class="text-charcoal-light hover:text-amber transition font-medium text-sm">首頁</a>
+                <a href="/app" class="btn-primary px-5 py-2 font-semibold rounded-lg text-sm">
+                    進入編輯器
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 狀態提示（訂閱成功/取消） -->
+    <div id="status-banner" class="hidden fixed top-16 left-0 right-0 z-40"></div>
+
+    <!-- 主要內容 -->
+    <main class="pt-24 pb-16 px-6">
+        <div class="max-w-5xl mx-auto">
+
+            <!-- 標題 -->
+            <div class="text-center mb-12 animate-in">
+                <h1 class="text-4xl md:text-5xl font-black mb-4">
+                    選擇適合您的 <span class="gradient-text">方案</span>
+                </h1>
+                <p class="text-charcoal-light text-lg max-w-2xl mx-auto">
+                    從免費試用開始，隨時升級解鎖無限制功能
+                </p>
+
+                <!-- 當前訂閱狀態 -->
+                <div id="current-status" class="hidden mt-6">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"
+                        id="status-badge">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 月/年 切換器 -->
+            <div class="flex items-center justify-center gap-4 mb-12 animate-in delay-1">
+                <span id="label-monthly" class="font-semibold text-charcoal">月繳</span>
+                <button id="billing-toggle" class="billing-toggle relative w-14 h-7 rounded-full cursor-pointer"
+                    onclick="toggleBilling()">
+                    <div class="billing-toggle-thumb absolute top-0.5 left-0.5 w-6 h-6 bg-white rounded-full shadow-md">
+                    </div>
+                </button>
+                <span id="label-yearly" class="font-medium text-charcoal-light">
+                    年繳
+                    <span
+                        class="inline-block px-2 py-0.5 bg-green-100 text-green-700 text-xs font-bold rounded-full ml-1">省17%</span>
+                </span>
+            </div>
+
+            <!-- 方案卡片 -->
+            <div class="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+
+                <!-- 試用方案 -->
+                <div class="pricing-card rounded-2xl p-8 animate-in delay-2">
+                    <div class="mb-6">
+                        <div
+                            class="w-12 h-12 bg-charcoal-light/10 rounded-xl flex items-center justify-center text-2xl mb-4">
+                            🆓
+                        </div>
+                        <h3 class="text-2xl font-bold mb-1">試用版</h3>
+                        <p class="text-charcoal-light text-sm">體驗所有核心功能</p>
+                    </div>
+
+                    <div class="mb-8">
+                        <span class="text-5xl font-black">$0</span>
+                        <span class="text-charcoal-light">/永久</span>
+                    </div>
+
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-start gap-2.5">
+                            <span class="feature-check text-lg mt-0.5">✓</span>
+                            <span>完整編輯器功能</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="feature-check text-lg mt-0.5">✓</span>
+                            <span>最多 <strong>5 個</strong> 專案儲存</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="feature-check text-lg mt-0.5">✓</span>
+                            <span>最多 <strong>5 張</strong> 素材上傳</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="feature-check text-lg mt-0.5">✓</span>
+                            <span>最多匯出 <strong>5 張</strong> 圖片</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="feature-check text-lg mt-0.5">✓</span>
+                            <span>CSV 匯入（限 5 張）</span>
+                        </li>
+                    </ul>
+
+                    <a href="/app" class="btn-secondary block text-center py-3.5 font-semibold rounded-xl">
+                        開始免費使用
+                    </a>
+                </div>
+
+                <!-- 訂閱方案 -->
+                <div class="pricing-card recommended active rounded-2xl p-8 animate-in delay-3">
+                    <!-- 推薦標籤 -->
+                    <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-sm font-bold shadow-lg"
+                        style="background: var(--tint); color: white;">
+                        推薦方案
+                    </div>
+
+                    <div class="mb-6">
+                        <div class="w-12 h-12 bg-amber-light rounded-xl flex items-center justify-center text-2xl mb-4">
+                            ⭐
+                        </div>
+                        <h3 class="text-2xl font-bold mb-1">訂閱版</h3>
+                        <p class="text-charcoal-light text-sm">解鎖一切限制</p>
+                    </div>
+
+                    <div class="mb-8">
+                        <div id="price-monthly" class="">
+                            <span class="text-5xl font-black text-amber">$30</span>
+                            <span class="text-charcoal-light">/月</span>
+                        </div>
+                        <div id="price-yearly" class="hidden">
+                            <span class="text-5xl font-black text-amber">$300</span>
+                            <span class="text-charcoal-light">/年</span>
+                            <div class="mt-1 text-sm font-medium" style="color: var(--tint);">
+                                相當於 $25/月，比月繳省 $60
+                            </div>
+                        </div>
+                    </div>
+
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-start gap-2.5">
+                            <span class="feature-check text-lg mt-0.5">✓</span>
+                            <span>完整編輯器功能</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="feature-check text-lg mt-0.5 font-bold">✓</span>
+                            <span class="font-semibold">無限制 專案儲存</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="feature-check text-lg mt-0.5 font-bold">✓</span>
+                            <span class="font-semibold">無限制 素材上傳</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="feature-check text-lg mt-0.5 font-bold">✓</span>
+                            <span class="font-semibold">無限制 圖片匯出</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="feature-check text-lg mt-0.5 font-bold">✓</span>
+                            <span class="font-semibold">CSV 批量生成（無限）</span>
+                        </li>
+                    </ul>
+
+                    <button id="btn-subscribe" onclick="handleSubscribe()"
+                        class="btn-primary block w-full text-center py-3.5 font-bold rounded-xl text-lg">
+                        立即訂閱
+                    </button>
+                </div>
+            </div>
+
+            <!-- 功能對照表 -->
+            <div class="mt-16 max-w-3xl mx-auto">
+                <h2 class="text-2xl font-bold text-center mb-8">功能完整對照</h2>
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-amber-light">
+                                <th class="text-left px-6 py-4 font-semibold">功能</th>
+                                <th class="text-center px-4 py-4 font-semibold">試用版</th>
+                                <th class="text-center px-4 py-4 font-semibold text-amber">訂閱版</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-cream-200">
+                            <tr>
+                                <td class="px-6 py-3.5">拖拉式編輯器</td>
+                                <td class="text-center px-4 py-3.5 feature-check">✓</td>
+                                <td class="text-center px-4 py-3.5 feature-check">✓</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-3.5">文字/圖片/形狀 元件</td>
+                                <td class="text-center px-4 py-3.5 feature-check">✓</td>
+                                <td class="text-center px-4 py-3.5 feature-check">✓</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-3.5">專案儲存</td>
+                                <td class="text-center px-4 py-3.5">最多 5 個</td>
+                                <td class="text-center px-4 py-3.5 feature-check font-semibold">無限制</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-3.5">素材上傳</td>
+                                <td class="text-center px-4 py-3.5">最多 5 張</td>
+                                <td class="text-center px-4 py-3.5 feature-check font-semibold">無限制</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-3.5">圖片匯出</td>
+                                <td class="text-center px-4 py-3.5">最多 5 張</td>
+                                <td class="text-center px-4 py-3.5 feature-check font-semibold">無限制</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-3.5">CSV 批量生成</td>
+                                <td class="text-center px-4 py-3.5">最多 5 張</td>
+                                <td class="text-center px-4 py-3.5 feature-check font-semibold">無限制</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-3.5">高解析度匯出</td>
+                                <td class="text-center px-4 py-3.5 feature-check">✓</td>
+                                <td class="text-center px-4 py-3.5 feature-check">✓</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-3.5">店家 Logo 上傳</td>
+                                <td class="text-center px-4 py-3.5 feature-check">✓</td>
+                                <td class="text-center px-4 py-3.5 feature-check">✓</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 已訂閱用戶管理 -->
+            <div id="manage-section" class="hidden mt-12 max-w-3xl mx-auto">
+                <div class="glass-card rounded-2xl p-8 text-center">
+                    <h3 class="text-xl font-bold mb-4">管理您的訂閱</h3>
+                    <p class="text-charcoal-light mb-6">您可以在 Stripe 帳單管理頁面修改付款方式或取消訂閱</p>
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                        <button onclick="openBillingPortal()" class="btn-secondary px-6 py-3 font-semibold rounded-xl">
+                            帳單管理
+                        </button>
+                        <button onclick="cancelSubscription()"
+                            class="px-6 py-3 font-semibold rounded-xl text-red-500 hover:bg-red-50 transition border-2 border-red-200 hover:border-red-400">
+                            取消訂閱
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="mt-16 max-w-3xl mx-auto">
+                <h2 class="text-2xl font-bold text-center mb-8">常見問題</h2>
+                <div class="space-y-4">
+                    <div class="glass-card rounded-xl p-6">
+                        <h4 class="font-bold mb-2">試用版有什麼限制？</h4>
+                        <p class="text-charcoal-light text-sm">試用版擁有所有核心編輯功能，唯一的限制是專案、素材、匯出各最多 5 張。適合先體驗功能再決定是否訂閱。</p>
+                    </div>
+                    <div class="glass-card rounded-xl p-6">
+                        <h4 class="font-bold mb-2">訂閱後可以取消嗎？</h4>
+                        <p class="text-charcoal-light text-sm">可以！您隨時可以取消訂閱。取消後，到期前仍可繼續使用訂閱功能，到期後自動降為試用版。</p>
+                    </div>
+                    <div class="glass-card rounded-xl p-6">
+                        <h4 class="font-bold mb-2">支援什麼付款方式？</h4>
+                        <p class="text-charcoal-light text-sm">目前支援信用卡/金融卡付款（Visa、MasterCard、JCB），透過 Stripe 安全處理。</p>
+                    </div>
+                    <div class="glass-card rounded-xl p-6">
+                        <h4 class="font-bold mb-2">年繳有什麼優惠？</h4>
+                        <p class="text-charcoal-light text-sm">年繳方案 NT$300/年，等於每月只要 NT$25，比月繳省下 NT$60（約 17%）。</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-8 px-6 bg-cream-200 border-t border-amber-light">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <svg class="w-5 h-5 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z">
+                    </path>
+                </svg>
+                <span class="text-sm font-bold">價格牌編輯器</span>
+            </div>
+            <p class="text-charcoal-light text-xs">
+                © 2026 價格牌編輯器. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // === 狀態 ===
+        let billingCycle = 'monthly'; // 'monthly' | 'yearly'
+        let currentUser = null;
+        let subscriptionStatus = null;
+
+        // === API helpers ===
+        function getToken() {
+            return localStorage.getItem('token');
+        }
+
+        async function apiRequest(url, options = {}) {
+            const token = getToken();
+            const headers = { ...options.headers };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            if (!(options.body instanceof FormData)) {
+                headers['Content-Type'] = 'application/json';
+            }
+            const res = await fetch(url, { ...options, headers });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || '請求失敗');
+            return data;
+        }
+
+        // === 月年切換 ===
+        function toggleBilling() {
+            const toggle = document.getElementById('billing-toggle');
+            const labelMonthly = document.getElementById('label-monthly');
+            const labelYearly = document.getElementById('label-yearly');
+            const priceMonthly = document.getElementById('price-monthly');
+            const priceYearly = document.getElementById('price-yearly');
+
+            if (billingCycle === 'monthly') {
+                billingCycle = 'yearly';
+                toggle.classList.add('yearly');
+                labelMonthly.classList.replace('font-semibold', 'font-medium');
+                labelMonthly.classList.add('text-charcoal-light');
+                labelYearly.classList.replace('font-medium', 'font-semibold');
+                labelYearly.classList.remove('text-charcoal-light');
+                priceMonthly.classList.add('hidden');
+                priceYearly.classList.remove('hidden');
+            } else {
+                billingCycle = 'monthly';
+                toggle.classList.remove('yearly');
+                labelMonthly.classList.replace('font-medium', 'font-semibold');
+                labelMonthly.classList.remove('text-charcoal-light');
+                labelYearly.classList.replace('font-semibold', 'font-medium');
+                labelYearly.classList.add('text-charcoal-light');
+                priceMonthly.classList.remove('hidden');
+                priceYearly.classList.add('hidden');
+            }
+        }
+
+        // === 訂閱按鈕 ===
+        async function handleSubscribe() {
+            Swal.fire({
+                title: '感謝您的支持！',
+                html: `目前線上自動結帳系統正在最後優化中。<br><br>若您希望升級為<b>訂閱版</b>解鎖無限制功能，<br>請直接來信客服信箱：<br><a href="mailto:support@example.com" class="text-amber font-bold underline mt-2 inline-block">support@example.com</a><br><br>我們將有專人為您安排升級事宜！`,
+                icon: 'info',
+                confirmButtonText: '好的，我知道了',
+                confirmButtonColor: 'var(--tint)'
+            });
+        }
+
+        // === 帳單管理 ===
+        async function openBillingPortal() {
+            try {
+                const data = await apiRequest('/api/subscription/portal', {
+                    method: 'POST'
+                });
+                if (data.url) {
+                    window.location.href = data.url;
+                }
+            } catch (err) {
+                alert('開啟帳單管理失敗：' + err.message);
+            }
+        }
+
+        // === 取消訂閱 ===
+        async function cancelSubscription() {
+            if (!confirm('確定要取消訂閱嗎？取消後到期前仍可繼續使用。')) return;
+
+            try {
+                await apiRequest('/api/subscription/cancel', {
+                    method: 'POST'
+                });
+                alert('訂閱已設定為到期後取消。');
+                location.reload();
+            } catch (err) {
+                alert('取消訂閱失敗：' + err.message);
+            }
+        }
+
+        // === 初始化 ===
+        async function init() {
+            // 檢查 URL 參數（從 Stripe 跳回）
+            const params = new URLSearchParams(window.location.search);
+            const status = params.get('status');
+            const banner = document.getElementById('status-banner');
+
+            if (status === 'success') {
+                banner.classList.remove('hidden');
+                banner.innerHTML = `
+                    <div class="status-banner bg-green-500 text-white text-center py-3 font-semibold">
+                        訂閱成功！感謝您的支持，所有功能已解鎖。
+                    </div>
+                `;
+                // 清除 URL 參數
+                window.history.replaceState({}, '', '/pricing');
+            } else if (status === 'cancelled') {
+                banner.classList.remove('hidden');
+                banner.innerHTML = `
+                    <div class="status-banner bg-charcoal-light text-white text-center py-3 font-medium">
+                        付款已取消。如有任何疑問，歡迎來信 <a href="mailto:support@example.com" class="underline">support@example.com</a>。
+                    </div>
+                `;
+                window.history.replaceState({}, '', '/pricing');
+            }
+
+            // 檢查登入狀態
+            if (getToken()) {
+                try {
+                    subscriptionStatus = await apiRequest('/api/subscription/status');
+                    updateUI();
+                } catch (err) {
+                    // Token 失效
+                    console.log('Token 失效或未登入');
+                }
+            }
+        }
+
+        function updateUI() {
+            if (!subscriptionStatus) return;
+
+            const statusDiv = document.getElementById('current-status');
+            const badge = document.getElementById('status-badge');
+            const btn = document.getElementById('btn-subscribe');
+            const manageSection = document.getElementById('manage-section');
+
+            statusDiv.classList.remove('hidden');
+
+            if (subscriptionStatus.status === 'active') {
+                // 已訂閱
+                const plan = subscriptionStatus.plan === 'yearly' ? '年訂閱' : '月訂閱';
+                const expires = new Date(subscriptionStatus.expiresAt).toLocaleDateString('zh-TW');
+
+                badge.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-green-100 text-green-700';
+                badge.innerHTML = `⭐ 目前方案：${plan}（到期日 ${expires}）`;
+
+                btn.textContent = '已訂閱';
+                btn.disabled = true;
+
+                manageSection.classList.remove('hidden');
+            } else {
+                // 試用中
+                const { projects, materials, limit } = subscriptionStatus.usage;
+                badge.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-cream-200 text-charcoal-light';
+                badge.innerHTML = `🆓 試用中 — 專案 ${projects}/${limit}，素材 ${materials}/${limit}`;
+            }
+        }
+
+        // 頁面載入
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+</body>
+
+</html>

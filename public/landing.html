@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>價格牌編輯器 - 零售業專屬的促銷神器</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="1280x1280" href="/images/icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+    <meta name="description" content="專為零售業設計的價格牌快速製作工具，解決手寫標價的困擾，提升店面專業形象">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- 共用 Tailwind 配置 -->
+    <script src="/js/tailwind-config.js"></script>
+
+    <!-- 共用設計系統 CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+
+    <style>
+        /* Landing Page 專用樣式 — Apple HIG */
+        .feature-card {
+            background: var(--bg-primary);
+            border: none;
+            transition: all 0.3s var(--ease-apple);
+            box-shadow: var(--shadow-card);
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .pricing-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--separator);
+            transition: all 0.3s var(--ease-apple);
+            box-shadow: var(--shadow-card);
+        }
+
+        .pricing-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .pricing-card.popular {
+            border-color: var(--tint);
+            border-width: 2px;
+            box-shadow: 0 4px 24px rgba(0, 122, 255, 0.12);
+        }
+
+        .coming-soon {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .coming-soon::after {
+            content: '即將推出';
+            position: absolute;
+            top: 12px;
+            right: -30px;
+            background: var(--tint);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 4px 40px;
+            transform: rotate(45deg);
+        }
+
+        .btn-primary {
+            background: var(--tint);
+            color: white;
+            transition: all 0.25s var(--ease-apple);
+        }
+
+        .btn-primary:hover {
+            background: var(--tint-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.25);
+        }
+
+        .btn-secondary {
+            border: 1.5px solid var(--separator-opaque);
+            color: var(--label-primary);
+            background: var(--bg-primary);
+            transition: all 0.25s var(--ease-apple);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--tint);
+            color: var(--tint);
+            background: var(--tint-light);
+        }
+    </style>
+</head>
+
+<body class="bg-cream-100 min-h-screen font-sans text-charcoal">
+
+    <!-- 導航欄 -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-cream-200/95 backdrop-blur-lg border-b border-amber-light">
+        <div class="max-w-7xl mx-auto px-6 py-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <svg class="w-7 h-7 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z">
+                    </path>
+                </svg>
+                <span class="text-xl font-bold text-warm-900">價格牌編輯器</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <a href="#features"
+                    class="text-warm-700 hover:text-amber transition font-medium cursor-pointer">功能特色</a>
+                <a href="#pricing" class="text-warm-700 hover:text-amber transition font-medium cursor-pointer">方案價格</a>
+                <a href="/app" class="btn-primary px-5 py-2.5 font-semibold rounded-lg cursor-pointer">
+                    立即使用
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section
+        class="min-h-screen flex items-center justify-center pt-28 px-6 bg-gradient-to-b from-warm-100 to-warm-200">
+        <div class="max-w-6xl mx-auto text-center">
+            <!-- 主標題 -->
+            <div class="mb-8">
+                <span
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-amber-light border border-amber text-amber rounded-full text-sm font-medium mb-6 animate-fade-in-up">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z">
+                        </path>
+                    </svg>
+                    專為零售業打造
+                </span>
+                <h1 class="text-5xl md:text-7xl font-black mb-6 leading-tight text-charcoal animate-fade-in-up delay-1">
+                    告別手寫標價<br>
+                    <span class="gradient-text">專業價格牌</span> 一鍵生成
+                </h1>
+                <p class="text-xl text-charcoal-light max-w-2xl mx-auto mb-10 animate-fade-in-up delay-2">
+                    不再花時間手寫、不再擔心字跡潦草。<br>
+                    拖拉放設計，批量生成，讓您的促銷活動更加專業吸睛。
+                </p>
+            </div>
+
+            <!-- CTA 按鈕 -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+                <a href="/app"
+                    class="btn-primary px-8 py-4 text-lg font-bold rounded-xl cursor-pointer inline-flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    立即使用
+                </a>
+                <a href="#features" class="btn-secondary px-8 py-4 text-lg font-semibold rounded-xl cursor-pointer">
+                    了解更多 ↓
+                </a>
+            </div>
+
+            <!-- 預覽圖 -->
+            <div class="animate-fade-in-up delay-3">
+                <div class="relative max-w-4xl mx-auto float-animation">
+                    <div class="glass-card rounded-2xl p-4 shadow-xl">
+                        <img src="/images/editor-preview.png" alt="價格牌編輯器預覽畫面"
+                            class="w-full rounded-xl border border-amber-light shadow-lg">
+                    </div>
+                    <!-- 裝飾元素 -->
+                    <div class="absolute -top-10 -right-10 w-40 h-40 bg-accent-primary/10 rounded-full blur-3xl"></div>
+                    <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-warm-400/30 rounded-full blur-3xl"></div>
+                </div>
+            </div>
+    </section>
+
+    <!-- 痛點與解決方案 -->
+    <section class="py-24 px-6 bg-white">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-16 text-warm-900">
+                零售業的 <span class="gradient-text">促銷困擾</span>，我們懂
+            </h2>
+
+            <!-- 對比卡片容器 -->
+            <div class="max-w-4xl mx-auto space-y-4">
+                <!-- 對比項目 1 -->
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="rounded-xl p-5 flex items-center gap-3"
+                        style="background: #F5F5F7; border-left: 4px solid #86868B;">
+                        <span class="text-xl flex-shrink-0" style="color: #86868B;">✗</span>
+                        <p class="font-medium" style="color: #1D1D1F;">手寫標價字跡潦草，顧客看不清楚</p>
+                    </div>
+                    <div class="rounded-xl p-5 flex items-center gap-3"
+                        style="background: #EDF4FF; border-left: 4px solid var(--tint);">
+                        <span class="text-xl flex-shrink-0" style="color: var(--tint);">✓</span>
+                        <p class="font-medium" style="color: #1D1D1F;">專業字型清晰呈現，價格一目了然</p>
+                    </div>
+                </div>
+
+                <!-- 對比項目 2 -->
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="rounded-xl p-5 flex items-center gap-3"
+                        style="background: #F5F5F7; border-left: 4px solid #86868B;">
+                        <span class="text-xl flex-shrink-0" style="color: #86868B;">✗</span>
+                        <p class="font-medium" style="color: #1D1D1F;">促銷前夜趕工寫價格牌，寫到手酸</p>
+                    </div>
+                    <div class="rounded-xl p-5 flex items-center gap-3"
+                        style="background: #EDF4FF; border-left: 4px solid var(--tint);">
+                        <span class="text-xl flex-shrink-0" style="color: var(--tint);">✓</span>
+                        <p class="font-medium" style="color: #1D1D1F;">拖拉設計 5 分鐘完成，省時又省力</p>
+                    </div>
+                </div>
+
+                <!-- 對比項目 3 -->
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="rounded-xl p-5 flex items-center gap-3"
+                        style="background: #F5F5F7; border-left: 4px solid #86868B;">
+                        <span class="text-xl flex-shrink-0" style="color: #86868B;">✗</span>
+                        <p class="font-medium" style="color: #1D1D1F;">每次換檔期都要重新製作，費時費力</p>
+                    </div>
+                    <div class="rounded-xl p-5 flex items-center gap-3"
+                        style="background: #EDF4FF; border-left: 4px solid var(--tint);">
+                        <span class="text-xl flex-shrink-0" style="color: var(--tint);">✓</span>
+                        <p class="font-medium" style="color: #1D1D1F;">專案儲存重複使用，換檔期超輕鬆</p>
+                    </div>
+                </div>
+
+                <!-- 對比項目 4 -->
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="rounded-xl p-5 flex items-center gap-3"
+                        style="background: #F5F5F7; border-left: 4px solid #86868B;">
+                        <span class="text-xl flex-shrink-0" style="color: #86868B;">✗</span>
+                        <p class="font-medium" style="color: #1D1D1F;">想讓店面更專業，卻沒有設計美感</p>
+                    </div>
+                    <div class="rounded-xl p-5 flex items-center gap-3"
+                        style="background: #EDF4FF; border-left: 4px solid var(--tint);">
+                        <span class="text-xl flex-shrink-0" style="color: var(--tint);">✓</span>
+                        <p class="font-medium" style="color: #1D1D1F;">內建專業版型，零設計基礎也能上手</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 功能特色 -->
+    <section id="features" class="py-24 px-6 bg-warm-100">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 text-warm-900">
+                    強大功能，<span class="gradient-text">簡單易用</span>
+                </h2>
+                <p class="text-warm-600 text-lg">專為不熟悉電腦的店家設計，人人都能輕鬆上手</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 功能卡片 -->
+                <div class="feature-card rounded-2xl p-6">
+                    <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-5"
+                        style="background: linear-gradient(135deg, #007AFF, #5856D6);">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z">
+                            </path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-warm-900">拖拉式編輯器</h3>
+                    <p class="text-warm-600">所見即所得，拖拉文字和圖片到任意位置，直覺操作無需學習</p>
+                </div>
+
+                <div class="feature-card rounded-2xl p-6">
+                    <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-5"
+                        style="background: linear-gradient(135deg, #007AFF, #0A84FF);">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+                            </path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-warm-900">批量生成</h3>
+                    <p class="text-warm-600">上傳 CSV 一次產出數十張價格牌，大檔期促銷不再熬夜</p>
+                </div>
+
+                <div class="feature-card rounded-2xl p-6">
+                    <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-5"
+                        style="background: linear-gradient(135deg, #30D158, #34C759);">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-warm-900">專案管理</h3>
+                    <p class="text-warm-600">所有設計自動儲存雲端，隨時可編輯、重複使用</p>
+                </div>
+
+                <div class="feature-card rounded-2xl p-6">
+                    <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-5"
+                        style="background: linear-gradient(135deg, #3B82F6, #6366F1);">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                            </path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-warm-900">高解析匯出</h3>
+                    <p class="text-warm-600">匯出高品質 PNG 圖片，列印清晰不模糊</p>
+                </div>
+
+                <div class="feature-card rounded-2xl p-6">
+                    <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-5"
+                        style="background: linear-gradient(135deg, #F43F5E, #EF4444);">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                            </path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-warm-900">店家 Logo</h3>
+                    <p class="text-warm-600">上傳您的店家 Logo，打造品牌一致的專業形象</p>
+                </div>
+
+                <div class="feature-card rounded-2xl p-6 coming-soon">
+                    <div class="w-14 h-14 rounded-xl flex items-center justify-center mb-5"
+                        style="background: linear-gradient(135deg, #8B5CF6, #A855F7);">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                            </path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-warm-900">智慧模板</h3>
+                    <p class="text-warm-600">根據商品類型自動推薦最佳版型，設計更省心</p>
+                </div>
+            </div>
+
+            <!-- 更多功能預告 -->
+            <div class="mt-16 text-center">
+                <div class="glass-card inline-flex items-center gap-3 rounded-2xl px-8 py-6">
+                    <div>
+                        <p class="text-lg font-semibold mb-3 text-warm-900 flex items-center gap-2">
+                            <svg class="w-5 h-5" style="color: #F59E0B;" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                            持續進化中
+                        </p>
+                        <p class="text-warm-600">更多強大功能即將推出：電子看板整合、多語系支援、團隊協作...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 方案價格 -->
+    <section id="pricing" class="py-24 px-6 bg-white">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 text-warm-900">
+                    選擇適合您的 <span class="gradient-text">方案</span>
+                </h2>
+                <p class="text-warm-600 text-lg">從免費開始，隨時升級</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 items-stretch">
+                <!-- 免費方案 -->
+                <div class="pricing-card rounded-2xl p-8 flex flex-col">
+                    <div class="mb-6">
+                        <h3 class="text-xl font-bold mb-2 text-warm-900">立即使用</h3>
+                        <p class="text-warm-500 text-sm">適合先體驗功能</p>
+                    </div>
+                    <div class="mb-6">
+                        <span class="text-4xl font-black text-warm-900">$0</span>
+                        <span class="text-warm-500">/永久</span>
+                    </div>
+                    <ul class="space-y-3 mb-8 text-warm-700">
+                        <li class="flex items-center gap-2">
+                            <span style="color: var(--tint);">✓</span> 完整編輯器功能
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span style="color: var(--tint);">✓</span> 最多 5 個專案
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span style="color: var(--tint);">✓</span> 最多 5 張素材
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span style="color: var(--tint);">✓</span> 最多匯出 5 張圖片
+                        </li>
+                    </ul>
+                    <a href="/app" class="btn-secondary block text-center py-3 font-semibold rounded-xl mt-auto">
+                        開始使用
+                    </a>
+                </div>
+
+                <!-- 月訂閱方案 -->
+                <div class="pricing-card popular rounded-2xl p-8 relative flex flex-col">
+                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-sm font-bold text-white shadow-md"
+                        style="background: var(--tint);">
+                        最受歡迎
+                    </div>
+                    <div class="mb-6">
+                        <h3 class="text-xl font-bold mb-2 text-warm-900">月訂閱</h3>
+                        <p class="text-warm-500 text-sm">解鎖無限制功能</p>
+                    </div>
+                    <div class="mb-6">
+                        <span class="text-4xl font-black" style="color: var(--tint);">$30</span>
+                        <span class="text-warm-500">/月</span>
+                    </div>
+                    <ul class="space-y-3 mb-8 text-warm-700">
+                        <li class="flex items-center gap-2">
+                            <span style="color: var(--tint);">✓</span> 所有免費功能
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span style="color: var(--tint);">✓</span> <strong>無限制</strong>專案與素材
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span style="color: var(--tint);">✓</span> <strong>無限制</strong>圖片匯出
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span style="color: var(--tint);">✓</span> CSV 批量生成（無限）
+                        </li>
+                    </ul>
+                    <a href="/pricing" class="btn-primary block text-center py-3 font-bold rounded-xl mt-auto">
+                        立即訂閱
+                    </a>
+                </div>
+
+                <!-- 年訂閱方案 -->
+                <div class="pricing-card rounded-2xl p-8 flex flex-col">
+                    <div class="mb-6">
+                        <h3 class="text-xl font-bold mb-2 text-warm-900">年訂閱</h3>
+                        <p class="text-warm-500 text-sm">最划算的選擇</p>
+                    </div>
+                    <div class="mb-6">
+                        <span class="text-4xl font-black text-warm-900">$300</span>
+                        <span class="text-warm-500">/年</span>
+                        <div class="mt-1">
+                            <span class="text-sm font-medium" style="color: var(--tint);">省 17%，相當於 $25/月</span>
+                        </div>
+                    </div>
+                    <ul class="space-y-3 mb-8 text-warm-700">
+                        <li class="flex items-center gap-2">
+                            <span style="color: var(--tint);">✓</span> 所有訂閱功能
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span style="color: var(--tint);">✓</span> <strong>無限制</strong>專案與素材
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span style="color: var(--tint);">✓</span> <strong>無限制</strong>圖片匯出
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span style="color: var(--tint);">✓</span> 優先客服支援
+                        </li>
+                    </ul>
+                    <a href="/pricing" class="btn-secondary block text-center py-3 font-semibold rounded-xl mt-auto">
+                        立即訂閱
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-24 px-6 bg-warm-100">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="glass-card rounded-3xl p-12">
+                <h2 class="text-3xl md:text-4xl font-bold mb-6 text-warm-900">
+                    準備好讓店面煥然一新了嗎？
+                </h2>
+                <p class="text-xl text-warm-600 mb-10">
+                    免費註冊，立即體驗專業價格牌製作
+                </p>
+                <a href="/app"
+                    class="btn-primary inline-flex items-center gap-2 px-10 py-5 text-xl font-bold rounded-xl cursor-pointer">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    免費開始使用
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-6 bg-cream-200 border-t-2 border-cream-200">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <svg class="w-6 h-6 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z">
+                    </path>
+                </svg>
+                <span class="text-lg font-bold text-charcoal">價格牌編輯器</span>
+            </div>
+            <p class="text-charcoal-light text-sm">
+                © 2026 價格牌編輯器. All rights reserved.
+            </p>
+            <div class="flex items-center gap-6 text-charcoal-light text-sm">
+                <a href="/privacy.html" class="hover:text-amber transition cursor-pointer">隱私政策</a>
+                <a href="/terms.html" class="hover:text-amber transition cursor-pointer">服務條款</a>
+                <a href="mailto:support@example.com" class="hover:text-amber transition cursor-pointer">聯絡我們</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 平滑滾動 -->
+    <script>
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+
+</body>
+
+</html>

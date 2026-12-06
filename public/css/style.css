@@ -1,0 +1,1517 @@
+/* 價格牌編輯器 — Apple HIG 風格 (Light Mode) */
+/* 設計語言：Apple Human Interface Guidelines */
+
+/* ============================================
+   1. 設計系統變數
+   ============================================ */
+:root {
+    /* 背景 — Apple System Backgrounds */
+    --bg-primary: #FFFFFF;
+    --bg-secondary: #F2F2F7;
+    --bg-tertiary: #FFFFFF;
+    --bg-grouped: #F2F2F7;
+    --bg-grouped-secondary: #FFFFFF;
+
+    /* 文字 — Apple Label Colors */
+    --label-primary: #1C1C1E;
+    --label-secondary: rgba(60, 60, 67, 0.6);
+    --label-tertiary: rgba(60, 60, 67, 0.3);
+    --label-quaternary: rgba(60, 60, 67, 0.18);
+
+    /* 強調色 — Apple System Blue */
+    --tint: #007AFF;
+    --tint-hover: #0066D6;
+    --tint-light: rgba(0, 122, 255, 0.1);
+
+    /* 語義色 */
+    --system-red: #FF3B30;
+    --system-orange: #FF9500;
+    --system-yellow: #FFCC00;
+    --system-green: #34C759;
+    --system-blue: #007AFF;
+    --system-indigo: #5856D6;
+    --system-purple: #AF52DE;
+
+    /* 填充 — Apple Fill Colors */
+    --fill-primary: rgba(120, 120, 128, 0.2);
+    --fill-secondary: rgba(120, 120, 128, 0.16);
+    --fill-tertiary: rgba(120, 120, 128, 0.12);
+    --fill-quaternary: rgba(120, 120, 128, 0.08);
+
+    /* 分隔線 */
+    --separator: rgba(60, 60, 67, 0.12);
+    --separator-opaque: #C6C6C8;
+
+    /* 陰影 */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 2px 12px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+    --shadow-card: 0 0.5px 1px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.06);
+
+    /* 圓角 — Apple Standard */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-full: 9999px;
+
+    /* 動態曲線 */
+    --ease-apple: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* 向後相容別名 */
+    --bg-cream: var(--bg-secondary);
+    --bg-warm: var(--bg-secondary);
+    --bg-card: var(--bg-primary);
+    --bg-sidebar: var(--bg-secondary);
+    --text-charcoal: var(--label-primary);
+    --text-muted: var(--label-secondary);
+    --text-light: var(--label-tertiary);
+    --accent-amber: var(--tint);
+    --accent-amber-hover: var(--tint-hover);
+    --accent-amber-light: var(--tint-light);
+    --accent-indigo: var(--system-indigo);
+    --accent-indigo-hover: #6E6CD8;
+    --success: var(--system-green);
+    --error: var(--system-red);
+    --warning: var(--system-orange);
+    --border-soft: var(--separator);
+    --border-medium: var(--separator-opaque);
+    --border-warm: var(--separator);
+}
+
+/* ============================================
+   2. 全局樣式
+   ============================================ */
+html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    background-color: var(--bg-secondary) !important;
+    color: var(--label-primary);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang TC', 'Noto Sans TC', 'Helvetica Neue', sans-serif !important;
+    line-height: 1.47059;
+    letter-spacing: -0.022em;
+}
+
+/* 移除舊裝飾 */
+body::before,
+body::after {
+    display: none !important;
+}
+
+/* ============================================
+   2.5 漸層文字
+   ============================================ */
+.gradient-text {
+    background: linear-gradient(135deg, var(--tint) 0%, var(--system-indigo) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* ============================================
+   3. 入場動畫
+   ============================================ */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.4s var(--ease-apple) forwards;
+}
+
+.animate-fade-in-up {
+    animation: fadeInUp 0.5s var(--ease-apple) forwards;
+}
+
+.animate-scale-in {
+    animation: scaleIn 0.25s var(--ease-apple) forwards;
+}
+
+.animate-slide-in-right {
+    animation: slideInRight 0.35s var(--ease-apple) forwards;
+}
+
+.animate-in {
+    animation: fadeInUp 0.5s var(--ease-apple) forwards;
+}
+
+.delay-1 {
+    animation-delay: 0.08s;
+    opacity: 0;
+}
+
+.delay-2 {
+    animation-delay: 0.16s;
+    opacity: 0;
+}
+
+.delay-3 {
+    animation-delay: 0.24s;
+    opacity: 0;
+}
+
+.delay-4 {
+    animation-delay: 0.32s;
+    opacity: 0;
+}
+
+.delay-5 {
+    animation-delay: 0.4s;
+    opacity: 0;
+}
+
+@keyframes float {
+
+    0%,
+    100% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+.float-animation {
+    animation: float 4s ease-in-out infinite;
+}
+
+/* ============================================
+   4. 卡片
+   ============================================ */
+.glass-card {
+    background: var(--bg-primary);
+    backdrop-filter: none;
+    border: none;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+}
+
+/* ============================================
+   5. 按鈕系統
+   ============================================ */
+.tool-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 12px;
+    background: var(--bg-primary);
+    border: none;
+    border-radius: var(--radius-md);
+    color: var(--tint);
+    font-weight: 500;
+    font-size: 0.85rem;
+    transition: all 0.2s var(--ease-apple);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+}
+
+.tool-btn:hover {
+    background: var(--tint-light);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.tool-btn:active {
+    transform: translateY(0) scale(0.97);
+    box-shadow: var(--shadow-sm);
+}
+
+.tool-btn svg {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.tool-btn span {
+    font-size: 0.8rem;
+}
+
+/* ============================================
+   6. 圖層項目
+   ============================================ */
+.layer-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--bg-primary);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--label-primary);
+    cursor: grab;
+    user-select: none;
+    transition: all 0.2s var(--ease-apple);
+}
+
+.layer-item:hover {
+    background: var(--fill-quaternary);
+}
+
+.layer-item.active {
+    background: var(--tint);
+    color: white;
+    font-weight: 600;
+}
+
+.layer-item:active {
+    cursor: grabbing;
+}
+
+.layer-item .layer-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    font-size: 1rem;
+}
+
+.layer-item .layer-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 圖層刪除按鈕 */
+.layer-delete-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--label-tertiary);
+    cursor: pointer;
+    opacity: 0;
+    transition: all 0.2s var(--ease-apple);
+    flex-shrink: 0;
+}
+
+.layer-item:hover .layer-delete-btn {
+    opacity: 1;
+}
+
+.layer-delete-btn:hover {
+    background: rgba(255, 59, 48, 0.12);
+    color: var(--system-red);
+}
+
+.layer-item.active .layer-delete-btn {
+    opacity: 1;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.layer-item.active .layer-delete-btn:hover {
+    background: rgba(255, 59, 48, 0.25);
+    color: #fca5a5;
+}
+
+/* 圖層文字顏色選取器 */
+.layer-color-picker {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px;
+    min-height: 20px;
+    padding: 0 !important;
+    border: 2px solid var(--separator-opaque) !important;
+    border-radius: 50% !important;
+    cursor: pointer;
+    flex-shrink: 0;
+    overflow: hidden;
+    background: transparent !important;
+    box-shadow: none !important;
+    transition: all 0.2s var(--ease-apple);
+}
+
+.layer-color-picker::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.layer-color-picker::-webkit-color-swatch {
+    border: none;
+    border-radius: 50%;
+}
+
+.layer-color-picker::-moz-color-swatch {
+    border: none;
+    border-radius: 50%;
+}
+
+.layer-color-picker:hover {
+    border-color: var(--tint) !important;
+    box-shadow: 0 0 0 2px var(--tint-light) !important;
+    transform: scale(1.1);
+}
+
+.layer-item.active .layer-color-picker {
+    border-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+.layer-item.active .layer-color-picker:hover {
+    border-color: white !important;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25) !important;
+}
+
+.layer-item .layer-visibility {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--label-tertiary);
+    transition: color 0.2s;
+}
+
+.layer-item .layer-visibility:hover {
+    color: var(--label-primary);
+}
+
+/* 拖曳 */
+.layer-drag-handle {
+    opacity: 0.3;
+    margin-right: 2px;
+    font-size: 11px;
+    cursor: grab;
+    color: var(--label-tertiary);
+}
+
+.layer-item:hover .layer-drag-handle {
+    opacity: 0.7;
+    color: var(--label-secondary);
+}
+
+.layer-item.active .layer-drag-handle {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.layer-item.dragging {
+    opacity: 0.5;
+    background: var(--tint) !important;
+    color: white !important;
+}
+
+.layer-item.drag-over {
+    border-top: 2px solid var(--tint);
+    padding-top: 6px;
+}
+
+/* 新增圖層按鈕 */
+.add-layer-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: var(--radius-full);
+    background: var(--tint);
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s var(--ease-apple);
+}
+
+.add-layer-btn:hover {
+    background: var(--tint-hover);
+    transform: scale(1.08);
+}
+
+/* 新增圖層下拉選單 */
+.add-layer-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 6px;
+    min-width: 140px;
+    background: var(--bg-primary);
+    border: none;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    z-index: 50;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.add-layer-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--label-primary);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s var(--ease-apple);
+    text-align: left;
+}
+
+.add-layer-option:hover {
+    background: var(--fill-quaternary);
+}
+
+.add-layer-option span {
+    font-size: 15px;
+}
+
+/* ============================================
+   7. Canvas 容器
+   ============================================ */
+#main-canvas {
+    border: none;
+    background: white;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+}
+
+/* ============================================
+   8. 專案卡片
+   ============================================ */
+.project-card {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.25rem;
+    background: var(--bg-primary);
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.25s var(--ease-apple);
+    box-shadow: var(--shadow-sm);
+}
+
+.project-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.project-thumbnail {
+    width: 6rem;
+    height: 6rem;
+    background: var(--bg-secondary);
+    border: none;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--label-tertiary);
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.project-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.project-card-grid {
+    position: relative;
+    background: var(--bg-primary);
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 0.5rem;
+    transition: all 0.25s var(--ease-apple);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+}
+
+.project-card-grid:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+/* ============================================
+   9. 吸附輔助線
+   ============================================ */
+#guide-h,
+#guide-v {
+    box-shadow: 0 0 6px rgba(0, 122, 255, 0.4);
+    background-color: var(--tint);
+}
+
+/* ============================================
+   10. Toast 通知
+   ============================================ */
+#toast {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(1rem);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: var(--radius-full);
+    transition: all 0.3s var(--ease-apple);
+    backdrop-filter: blur(20px) saturate(180%);
+}
+
+#toast.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+#toast.success {
+    background: var(--system-green);
+    color: white;
+}
+
+#toast.error {
+    background: var(--system-red);
+    color: white;
+}
+
+#toast.info {
+    background: rgba(0, 0, 0, 0.75);
+    color: white;
+}
+
+/* ============================================
+   11. 滾動條
+   ============================================ */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--fill-primary);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--fill-secondary);
+}
+
+/* ============================================
+   12. 動畫效果
+   ============================================ */
+@keyframes pulse-glow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 12px rgba(0, 122, 255, 0.1);
+    }
+
+    50% {
+        box-shadow: 0 0 24px rgba(0, 122, 255, 0.2);
+    }
+}
+
+.canvas-active {
+    animation: pulse-glow 3s infinite;
+}
+
+/* ============================================
+   13. 畫廊卡片
+   ============================================ */
+.gallery-card {
+    background: var(--bg-primary);
+    border: none;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.25s var(--ease-apple);
+}
+
+.gallery-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.gallery-card.ring-2 {
+    box-shadow: 0 0 0 2px var(--tint), var(--shadow-sm);
+}
+
+/* ============================================
+   14. 拖放區
+   ============================================ */
+.drag-over {
+    border-color: var(--tint) !important;
+    background: var(--tint-light) !important;
+}
+
+/* ============================================
+   15. 資料夾項目
+   ============================================ */
+.folder-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--label-primary);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: all 0.15s var(--ease-apple);
+    text-align: left;
+}
+
+.folder-item:hover {
+    background: var(--fill-quaternary);
+}
+
+.folder-item.active {
+    background: var(--tint);
+    color: white;
+}
+
+.folder-item-wrapper {
+    position: relative;
+}
+
+.folder-actions {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    gap: 4px;
+}
+
+.folder-actions button {
+    padding: 6px;
+    border-radius: 6px;
+    color: var(--label-tertiary);
+    transition: all 0.15s;
+}
+
+.folder-actions button:hover {
+    background: var(--fill-quaternary);
+    color: var(--label-primary);
+}
+
+/* ============================================
+   16. 素材標籤
+   ============================================ */
+.material-tab {
+    font-size: 0.875rem;
+    padding: 8px 16px;
+    border-radius: var(--radius-full);
+    font-weight: 500;
+    transition: all 0.2s var(--ease-apple);
+}
+
+.material-tab.active {
+    background: var(--tint) !important;
+    color: white !important;
+}
+
+.material-tab:not(.active) {
+    background: var(--fill-quaternary) !important;
+    color: var(--label-secondary) !important;
+}
+
+.material-tab:not(.active):hover {
+    background: var(--fill-tertiary) !important;
+    color: var(--label-primary) !important;
+}
+
+/* ============================================
+   17. Tailwind 覆蓋（Apple 統一配色）
+   ============================================ */
+
+/* 背景覆蓋 */
+.bg-gradient-to-br,
+.from-slate-900,
+.via-purple-900,
+.to-slate-900 {
+    background: var(--bg-secondary) !important;
+}
+
+/* 頂部導航 — Apple 毛玻璃 */
+header,
+nav {
+    background: rgba(255, 255, 255, 0.72) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border-bottom: 0.5px solid var(--separator) !important;
+}
+
+/* 側欄 */
+aside {
+    background: var(--bg-secondary) !important;
+}
+
+/* 主要按鈕 — System Blue */
+.bg-amber-600 {
+    background: var(--tint) !important;
+}
+
+.bg-amber-600:hover,
+.hover\:bg-amber-700:hover {
+    background: var(--tint-hover) !important;
+}
+
+.bg-primary-600 {
+    background: var(--tint) !important;
+}
+
+.bg-primary-600:hover,
+.hover\:bg-primary-700:hover {
+    background: var(--tint-hover) !important;
+}
+
+.bg-indigo-600 {
+    background: var(--tint) !important;
+}
+
+.bg-indigo-600:hover,
+.hover\:bg-indigo-700:hover {
+    background: var(--tint-hover) !important;
+}
+
+/* 成功 */
+.bg-emerald-600,
+.bg-green-600,
+.bg-teal-600 {
+    background: var(--system-green) !important;
+}
+
+/* 錯誤 */
+.bg-red-600,
+.bg-red-500 {
+    background: var(--system-red) !important;
+}
+
+/* 文字顏色 */
+.text-slate-300,
+.text-slate-400,
+.text-slate-500,
+.text-gray-400 {
+    color: var(--label-secondary) !important;
+}
+
+.text-white {
+    color: white !important;
+}
+
+/* 標題 */
+h1,
+h2,
+h3 {
+    color: var(--label-primary);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* 輸入框 — Apple Grouped Inset Style */
+input,
+textarea,
+select {
+    background: var(--bg-primary) !important;
+    border: 0.5px solid var(--separator) !important;
+    color: var(--label-primary) !important;
+    font-size: 1rem;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    transition: all 0.2s var(--ease-apple);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--tint) !important;
+    outline: none;
+    box-shadow: 0 0 0 3px var(--tint-light);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--label-tertiary) !important;
+}
+
+/* 邊框 */
+.border-slate-700,
+.border-slate-600,
+.border-gray-700 {
+    border-color: var(--separator) !important;
+}
+
+/* 頂部按鈕 — 基礎 */
+header button,
+nav button {
+    border: none !important;
+    font-weight: 500;
+    font-size: 0.875rem;
+    border-radius: var(--radius-sm) !important;
+    transition: all 0.2s var(--ease-apple);
+}
+
+/* 主要操作：填充藍（新增、儲存、匯出） */
+.hdr-btn-primary {
+    background: var(--tint) !important;
+    color: white !important;
+}
+
+.hdr-btn-primary:hover {
+    background: var(--tint-hover) !important;
+    color: white !important;
+    opacity: 0.92;
+    transform: none;
+}
+
+/* 次要操作：淡藍底色（批量、素材、專案、畫廊） */
+.hdr-btn-secondary {
+    background: var(--tint-light) !important;
+    color: var(--tint) !important;
+}
+
+.hdr-btn-secondary:hover {
+    background: rgba(0, 122, 255, 0.18) !important;
+    color: var(--tint-hover) !important;
+    transform: none;
+}
+
+/* 專案名稱輸入 */
+#project-name {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid transparent !important;
+    color: var(--label-primary) !important;
+    font-weight: 600;
+}
+
+#project-name:hover {
+    border-bottom-color: var(--separator) !important;
+}
+
+#project-name:focus {
+    border-bottom-color: var(--tint) !important;
+    box-shadow: none;
+}
+
+/* 字體大小 */
+.text-sm {
+    font-size: 0.875rem !important;
+}
+
+.text-xs {
+    font-size: 0.75rem !important;
+}
+
+/* ============================================
+   17.5 模態框 — Apple Sheet 風格
+   ============================================ */
+
+/* 遮罩 */
+#projects-modal,
+#batch-modal,
+#gallery-modal,
+#materials-modal,
+#input-modal,
+#move-modal,
+#confirm-modal,
+#material-type-modal {
+    background: rgba(0, 0, 0, 0.32) !important;
+    backdrop-filter: blur(4px) !important;
+}
+
+/* Modal 卡片 */
+#projects-modal>div,
+#batch-modal>div,
+#gallery-modal>div,
+#materials-modal>div,
+#input-modal>div,
+#move-modal>div,
+#confirm-modal>div,
+#material-type-modal>div {
+    background: var(--bg-primary) !important;
+    border: none !important;
+    border-radius: var(--radius-xl) !important;
+    box-shadow: var(--shadow-lg) !important;
+}
+
+/* Modal 邊框 */
+#projects-modal .border-b,
+#batch-modal .border-b,
+#gallery-modal .border-b,
+#materials-modal .border-b,
+#input-modal .border-t,
+#move-modal .border-t,
+#confirm-modal .border-t,
+#confirm-modal .border-b,
+#confirm-modal .border-l {
+    border-color: var(--separator) !important;
+}
+
+/* Modal 側欄 */
+#projects-modal aside {
+    background: var(--bg-secondary) !important;
+    border-color: var(--separator) !important;
+}
+
+#projects-modal .bg-slate-800\/20,
+#projects-modal .bg-slate-800\/30 {
+    background: var(--bg-secondary) !important;
+}
+
+/* Modal 表格 */
+#batch-modal thead,
+#batch-modal .bg-slate-700\/50,
+#batch-modal .bg-slate-800\/50 {
+    background: var(--bg-secondary) !important;
+}
+
+#batch-modal th {
+    color: var(--label-secondary) !important;
+}
+
+#batch-modal td {
+    color: var(--label-primary) !important;
+    border-bottom: 0.5px solid var(--separator);
+}
+
+/* 拖放區域 */
+#batch-modal .border-dashed,
+#materials-modal .border-dashed {
+    border-color: var(--separator-opaque) !important;
+    background: var(--bg-secondary) !important;
+}
+
+#batch-modal .border-dashed:hover,
+#materials-modal .border-dashed:hover {
+    border-color: var(--tint) !important;
+    background: var(--tint-light) !important;
+}
+
+/* 進度條 */
+#batch-modal .bg-slate-700 {
+    background: var(--bg-secondary) !important;
+}
+
+#batch-modal .from-primary-500 {
+    background: linear-gradient(to right, var(--tint), var(--system-indigo)) !important;
+}
+
+/* Modal 按鈕 */
+#projects-modal button,
+#batch-modal button,
+#gallery-modal button,
+#materials-modal button,
+#input-modal button,
+#move-modal button,
+#confirm-modal button,
+#material-type-modal button {
+    border: none !important;
+}
+
+/* Modal 有色按鈕 */
+#projects-modal .bg-indigo-600,
+#projects-modal .bg-primary-600,
+#gallery-modal .bg-emerald-600,
+#materials-modal .bg-primary-600,
+#material-type-modal .bg-primary-600 {
+    color: white !important;
+}
+
+/* Modal 關閉按鈕 */
+#projects-modal button[id*="close"],
+#batch-modal button[id*="close"],
+#gallery-modal button[id*="close"],
+#materials-modal button[id*="close"] {
+    color: var(--label-tertiary) !important;
+    background: transparent !important;
+}
+
+#projects-modal button[id*="close"]:hover,
+#batch-modal button[id*="close"]:hover,
+#gallery-modal button[id*="close"]:hover,
+#materials-modal button[id*="close"]:hover {
+    color: var(--label-primary) !important;
+    background: var(--fill-quaternary) !important;
+}
+
+/* 確認/取消 */
+#input-modal-cancel,
+#confirm-modal-cancel,
+#move-modal-cancel {
+    color: var(--label-secondary) !important;
+    background: transparent !important;
+}
+
+#input-modal-cancel:hover,
+#confirm-modal-cancel:hover,
+#move-modal-cancel:hover {
+    background: var(--fill-quaternary) !important;
+}
+
+#input-modal-confirm {
+    color: var(--tint) !important;
+    background: transparent !important;
+    border-left: 0.5px solid var(--separator) !important;
+    font-weight: 600;
+}
+
+#input-modal-confirm:hover {
+    background: var(--tint-light) !important;
+}
+
+#confirm-modal-confirm {
+    color: var(--system-red) !important;
+    background: transparent !important;
+    border-left: 0.5px solid var(--separator) !important;
+    font-weight: 600;
+}
+
+#confirm-modal-confirm:hover {
+    background: rgba(255, 59, 48, 0.08) !important;
+}
+
+/* 素材搜尋 */
+#gallery-modal input,
+#gallery-modal select {
+    background: var(--bg-secondary) !important;
+    border-color: var(--separator) !important;
+}
+
+#material-type-select {
+    background: var(--bg-secondary) !important;
+    border-color: var(--separator) !important;
+}
+
+#material-type-modal .bg-slate-600 {
+    background: var(--fill-quaternary) !important;
+    color: var(--label-primary) !important;
+}
+
+#material-type-modal .bg-slate-600:hover {
+    background: var(--fill-tertiary) !important;
+}
+
+/* 移動專案 */
+#move-modal .move-folder-option {
+    background: var(--bg-primary) !important;
+    border-color: var(--separator) !important;
+    color: var(--label-primary) !important;
+}
+
+#move-modal .move-folder-option:hover {
+    border-color: var(--tint) !important;
+    background: var(--tint-light) !important;
+}
+
+#move-modal .move-folder-option span {
+    color: var(--label-primary) !important;
+}
+
+/* 專案卡片 in modal */
+.project-card-grid h4 {
+    color: var(--label-primary) !important;
+}
+
+.project-card-grid p {
+    color: var(--label-secondary) !important;
+}
+
+.project-card-grid .aspect-\[4\/3\] {
+    background: var(--bg-secondary) !important;
+    border: none;
+    border-radius: var(--radius-sm);
+}
+
+/* ============================================
+   18. 模態框動畫
+   ============================================ */
+#projects-modal>div,
+#batch-modal>div,
+#gallery-modal>div,
+#materials-modal>div,
+#input-modal>div,
+#move-modal>div,
+#confirm-modal>div,
+#material-type-modal>div {
+    animation: scaleIn 0.25s var(--ease-apple);
+}
+
+/* ============================================
+   19. 數字專用字型
+   ============================================ */
+.font-mono,
+[id*="price"],
+.price-display {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Mono', 'DM Mono', 'Consolas', monospace !important;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ============================================
+   20. 特價紅色輸入框
+   ============================================ */
+#input-sale-price {
+    border-color: var(--system-red) !important;
+    color: var(--system-red) !important;
+    font-weight: 700;
+}
+
+#input-sale-price:focus {
+    box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.12);
+}
+
+/* ============================================
+   21. Canvas 縮放容器
+   ============================================ */
+.canvas-scale-wrapper {
+    width: 1050px;
+    height: 744px;
+    transform-origin: top left;
+}
+
+#editor-view header {
+    flex-wrap: nowrap;
+    overflow: visible;
+    position: relative;
+    z-index: 1000;
+}
+
+#editor-view header>div {
+    flex-shrink: 0;
+}
+
+#editor-view header>div:last-child {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: visible;
+}
+
+/* ============================================
+   22. 桌面響應式
+   ============================================ */
+
+@media (max-width: 1600px) {
+    html {
+        font-size: 15px;
+    }
+
+    #editor-view aside:first-of-type {
+        width: 240px !important;
+    }
+
+    #editor-view aside:first-of-type .space-y-4 {
+        gap: 0.75rem;
+    }
+
+    #editor-view main {
+        padding: 1.25rem !important;
+    }
+}
+
+@media (max-width: 1280px) {
+    html {
+        font-size: 14px !important;
+    }
+
+    #editor-view aside:first-of-type {
+        width: 200px !important;
+    }
+
+    #editor-view header .btn-label {
+        display: none;
+    }
+
+    #editor-view header .flex.items-center.gap-3 {
+        gap: 0.5rem;
+    }
+
+    #editor-view header button {
+        width: 36px;
+        height: 36px;
+        padding: 0 !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-md) !important;
+    }
+
+    #editor-view header button svg {
+        margin: 0 !important;
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    #editor-view main {
+        padding: 0.75rem !important;
+    }
+
+    #editor-view header .flex.items-center.gap-4 {
+        gap: 0.5rem;
+    }
+
+    #editor-view aside h3 {
+        font-size: 0.75rem !important;
+    }
+
+    #projects-modal>div,
+    #batch-modal>div,
+    #gallery-modal>div,
+    #materials-modal>div {
+        max-width: 95vw;
+        max-height: 90vh;
+    }
+}
+
+@media (max-width: 1024px) {
+    html {
+        font-size: 13px !important;
+    }
+
+    #editor-view aside:first-of-type {
+        width: 180px !important;
+    }
+
+    #editor-view header {
+        height: 3rem;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    #editor-view .flex.h-\[calc\(100vh-4rem\)\] {
+        height: calc(100vh - 3rem);
+    }
+
+    #editor-view main {
+        padding: 0.5rem !important;
+    }
+
+    #editor-view header h1 {
+        font-size: 0.95rem !important;
+    }
+
+    #editor-view header button {
+        width: 32px;
+        height: 32px;
+        padding: 0 !important;
+    }
+
+    #editor-view header button svg {
+        width: 1.1rem;
+        height: 1.1rem;
+    }
+}
+
+/* ============================================
+   23. Profile Dropdown
+   ============================================ */
+#btn-profile-avatar {
+    background: var(--tint) !important;
+    border: none !important;
+    padding: 0 !important;
+    min-width: 36px;
+    min-height: 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md) !important;
+}
+
+#btn-profile-avatar:hover {
+    background: var(--tint) !important;
+    color: white !important;
+    transform: none !important;
+    opacity: 0.85;
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 280px;
+    background: var(--bg-primary);
+    border: none;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+    transition: all 0.2s var(--ease-apple);
+    pointer-events: none;
+}
+
+.profile-dropdown.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.profile-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--label-primary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+    text-align: left;
+    text-decoration: none;
+}
+
+.profile-menu-item:hover {
+    background: var(--fill-quaternary);
+    color: var(--tint);
+}
+
+.profile-menu-item.profile-menu-danger:hover {
+    background: rgba(255, 59, 48, 0.08);
+    color: var(--system-red);
+}
+
+/* ============================================
+   24. SweetAlert2 Apple HIG Overrides
+   ============================================ */
+.swal2-popup {
+    border-radius: var(--radius-xl) !important;
+    background: var(--bg-primary) !important;
+    box-shadow: var(--shadow-xl) !important;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    padding: 24px 16px 16px 16px !important;
+    width: 380px !important;
+}
+
+.swal2-title {
+    color: var(--label-primary) !important;
+    font-size: 1.15rem !important;
+    font-weight: 600 !important;
+    margin-bottom: 8px !important;
+    padding: 0 !important;
+}
+
+.swal2-html-container {
+    color: var(--label-secondary) !important;
+    font-size: 0.95rem !important;
+    margin: 0 0 20px 0 !important;
+    line-height: 1.5 !important;
+}
+
+.swal2-input {
+    border: 1px solid var(--separator) !important;
+    border-radius: var(--radius-md) !important;
+    box-shadow: none !important;
+    background: var(--bg-secondary) !important;
+    color: var(--label-primary) !important;
+    font-size: 0.95rem !important;
+    padding: 12px 16px !important;
+    margin: 0 auto 20px auto !important;
+    width: 90% !important;
+    transition: border-color 0.2s, background-color 0.2s !important;
+}
+
+.swal2-input:focus {
+    border-color: var(--tint) !important;
+    background: var(--bg-primary) !important;
+}
+
+.swal2-validation-message {
+    background: transparent !important;
+    color: var(--system-red) !important;
+    font-size: 0.85rem !important;
+    font-weight: 500 !important;
+    padding: 0 0 16px 0 !important;
+}
+
+.swal2-validation-message::before {
+    background-color: var(--system-red) !important;
+}
+
+.swal2-actions {
+    margin: 0 !important;
+    width: 100% !important;
+    gap: 12px !important;
+}
+
+.swal2-confirm,
+.swal2-cancel {
+    margin: 0 !important;
+    border-radius: var(--radius-md) !important;
+    font-weight: 600 !important;
+    font-size: 0.95rem !important;
+    padding: 12px 24px !important;
+    box-shadow: none !important;
+    transition: transform 0.1s var(--ease-bounce), opacity 0.2s !important;
+    flex: 1 !important;
+}
+
+.swal2-confirm {
+    background: var(--tint) !important;
+    color: #ffffff !important;
+}
+
+.swal2-confirm:hover {
+    opacity: 0.85 !important;
+}
+
+.swal2-cancel {
+    background: var(--fill-quaternary) !important;
+    color: var(--tint) !important;
+}
+
+.swal2-cancel:hover {
+    background: var(--fill-tertiary) !important;
+}
+
+/* 讓沒有 input 時的 actions 靠很近像 iOS alert */
+.swal2-popup:not(.swal2-toast) .swal2-actions {
+    flex-direction: row-reverse;
+}

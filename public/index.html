@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>價格牌編輯器</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="1280x1280" href="/images/icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+    <meta name="description" content="店家快速製作促銷價格牌的線上工具">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Fabric.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- 共用 Tailwind 配置 -->
+    <script src="/js/tailwind-config.js"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="bg-cream-100 min-h-screen font-sans">
+
+    <!-- 登入/註冊視圖 -->
+    <div id="auth-view" class="min-h-screen flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md p-10 rounded-2xl animate-fade-in-up">
+            <div class="text-center mb-10">
+                <h1 class="text-3xl font-bold text-charcoal mb-3 animate-fade-in-up delay-1">
+                    <svg class="w-8 h-8 inline-block -mt-1" style="color: var(--tint);" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z">
+                        </path>
+                    </svg>
+                    價格牌編輯器
+                </h1>
+                <p style="color: var(--label-secondary);" class="animate-fade-in-up delay-2">快速製作專業促銷價格牌</p>
+            </div>
+
+            <!-- 登入表單 -->
+            <form id="login-form" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium mb-1.5" style="color: var(--label-secondary);">Email</label>
+                    <input type="email" id="login-email" required
+                        class="w-full px-4 py-3.5 rounded-xl focus:outline-none focus:ring-2 transition"
+                        style="background: var(--fill-tertiary); border: none; color: var(--label-primary);"
+                        placeholder="your@email.com">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-sm font-medium" style="color: var(--label-secondary);">密碼</label>
+                        <a href="#" id="forgot-password-link" tabindex="-1" class="text-sm font-medium hover:underline"
+                            style="color: var(--tint);">忘記密碼？</a>
+                    </div>
+                    <input type="password" id="login-password" required
+                        class="w-full px-4 py-3.5 rounded-xl focus:outline-none focus:ring-2 transition"
+                        style="background: var(--fill-tertiary); border: none; color: var(--label-primary);"
+                        placeholder="••••••••">
+                </div>
+                <button type="submit"
+                    class="w-full py-3.5 mt-2 text-white font-semibold rounded-xl hover:opacity-90 transition transform hover:scale-[1.01] active:scale-[0.98]"
+                    style="background: var(--tint);">
+                    登入
+                </button>
+            </form>
+
+            <div class="my-8 flex items-center">
+                <div class="flex-1" style="border-top: 0.5px solid var(--separator);"></div>
+                <span class="px-4 text-sm" style="color: var(--label-tertiary);">或</span>
+                <div class="flex-1" style="border-top: 0.5px solid var(--separator);"></div>
+            </div>
+
+            <!-- 註冊表單 (預設隱藏) -->
+            <form id="register-form" class="space-y-5 hidden">
+                <div>
+                    <label class="block text-sm font-medium mb-1.5" style="color: var(--label-secondary);">Email</label>
+                    <input type="email" id="register-email" required
+                        class="w-full px-4 py-3.5 rounded-xl focus:outline-none focus:ring-2 transition"
+                        style="background: var(--fill-tertiary); border: none; color: var(--label-primary);"
+                        placeholder="your@email.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1.5" style="color: var(--label-secondary);">密碼</label>
+                    <input type="password" id="register-password" required minlength="6"
+                        class="w-full px-4 py-3.5 rounded-xl focus:outline-none focus:ring-2 transition"
+                        style="background: var(--fill-tertiary); border: none; color: var(--label-primary);"
+                        placeholder="至少 6 個字元">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1.5"
+                        style="color: var(--label-secondary);">店家名稱（選填）</label>
+                    <input type="text" id="register-store-name"
+                        class="w-full px-4 py-3.5 rounded-xl focus:outline-none focus:ring-2 transition"
+                        style="background: var(--fill-tertiary); border: none; color: var(--label-primary);"
+                        placeholder="我的店鋪">
+                </div>
+                <button type="submit"
+                    class="w-full py-3.5 mt-2 text-white font-semibold rounded-xl hover:opacity-90 transition transform hover:scale-[1.01] active:scale-[0.98]"
+                    style="background: var(--tint);">
+                    建立帳號
+                </button>
+            </form>
+
+            <button id="toggle-auth-mode" class="w-full py-3 mt-3 rounded-xl transition"
+                style="color: var(--tint); background: transparent; border: none; font-weight: 500;">
+                還沒有帳號？立即註冊
+            </button>
+
+            <div id="auth-error" class="mt-4 p-3 rounded-xl text-sm hidden"
+                style="background: rgba(255,59,48,0.08); border: 1px solid rgba(255,59,48,0.2); color: var(--system-red);">
+            </div>
+
+            <div class="mt-8 text-center">
+                <a href="/" class="text-sm transition" style="color: var(--label-tertiary);">
+                    ← 返回首頁
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 編輯器視圖 -->
+    <div id="editor-view" class="hidden min-h-screen">
+        <!-- 頂部導航列 -->
+        <header class="h-16 backdrop-blur-lg border-b border-slate-200 flex items-center justify-between px-6">
+            <div class="flex items-center gap-4">
+                <h1 class="text-xl font-bold whitespace-nowrap flex items-center gap-2"
+                    style="color: var(--label-primary);">
+                    <svg class="w-6 h-6" style="color: var(--tint);" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z">
+                        </path>
+                    </svg>
+                    價格牌編輯器
+                </h1>
+                <span id="subscription-badge"
+                    class="hidden text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 font-medium"></span>
+                <input type="text" id="project-name" value="未命名專案"
+                    class="bg-transparent border-b border-transparent hover:border-slate-300 focus:border-primary-500 px-2 py-1 outline-none transition">
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="btn-new-canvas" title="新增畫布"
+                    class="px-4 py-2 rounded-lg transition flex items-center gap-2 hdr-btn-primary">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span class="btn-label">新增畫布</span>
+                </button>
+                <button id="btn-batch" title="批量導入"
+                    class="px-4 py-2 rounded-lg transition flex items-center gap-2 hdr-btn-secondary">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    <span class="btn-label">批量導入</span>
+                </button>
+                <button id="btn-materials" title="素材庫"
+                    class="px-4 py-2 rounded-lg transition flex items-center gap-2 hdr-btn-secondary">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+                        </path>
+                    </svg>
+                    <span class="btn-label">素材庫</span>
+                </button>
+                <button id="btn-save" title="儲存"
+                    class="px-4 py-2 rounded-lg transition flex items-center gap-2 hdr-btn-primary">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4">
+                        </path>
+                    </svg>
+                    <span class="btn-label">儲存</span>
+                </button>
+                <button id="btn-export" title="匯出圖片"
+                    class="px-4 py-2 rounded-lg transition flex items-center gap-2 hdr-btn-primary">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    <span class="btn-label">匯出圖片</span>
+                </button>
+                <button id="btn-projects" title="我的專案"
+                    class="px-4 py-2 rounded-lg transition flex items-center gap-2 hdr-btn-secondary">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+                    </svg>
+                    <span class="btn-label">我的專案</span>
+                </button>
+                <button id="btn-gallery" title="作品畫廊"
+                    class="px-4 py-2 rounded-lg transition flex items-center gap-2 hdr-btn-secondary">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                        </path>
+                    </svg>
+                    <span class="btn-label">作品畫廊</span>
+                </button>
+                <!-- 帳戶頭像 -->
+                <div class="relative">
+                    <button id="btn-profile-avatar" title="帳戶設定"
+                        class="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm cursor-pointer hover:opacity-90 transition hover:ring-2 hover:ring-amber-400 hover:ring-offset-2 hover:ring-offset-transparent"
+                        style="background: #6B7A9E;">
+                        <span id="profile-avatar-letter">?</span>
+                    </button>
+
+                    <!-- Profile Dropdown -->
+                    <div id="profile-dropdown" class="profile-dropdown hidden">
+                        <div class="p-5">
+                            <!-- 頭像 + 基本資訊 -->
+                            <div class="flex items-center gap-3 mb-4">
+                                <div id="profile-avatar-large"
+                                    class="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg flex-shrink-0"
+                                    style="background: #6B7A9E;">
+                                    <span id="profile-avatar-large-letter">?</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <div id="profile-email" class="font-semibold text-sm truncate">—</div>
+                                    <div id="profile-store" class="text-xs opacity-50 truncate">未設定店名</div>
+                                </div>
+                            </div>
+
+                            <!-- 訂閱狀態 -->
+                            <div class="flex items-center justify-between py-2.5 border-t border-b"
+                                style="border-color: var(--border-soft);">
+                                <span class="text-xs" style="color: var(--text-muted);">目前方案</span>
+                                <span id="profile-plan"
+                                    class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">🆓
+                                    試用版</span>
+                            </div>
+
+                            <!-- 加入日期 -->
+                            <div class="py-2.5 text-xs" style="color: var(--text-light);" id="profile-date">—</div>
+                        </div>
+
+                        <!-- 操作按鈕 -->
+                        <div class="px-3 pb-3 space-y-1">
+                            <a href="/pricing" class="profile-menu-item">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 3v4M3 5h4M21 21l-3-3m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                                訂閱管理
+                            </a>
+                            <button id="profile-logout" class="profile-menu-item profile-menu-danger w-full">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                                    </path>
+                                </svg>
+                                登出
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex h-[calc(100vh-4rem)]">
+            <!-- 左側工具列 -->
+            <aside
+                class="w-72 flex-shrink-0 bg-slate-900/50 backdrop-blur border-r border-slate-700 p-3 overflow-y-auto">
+                <div class="space-y-4">
+                    <!-- 快速填入表單 -->
+                    <section>
+                        <h3
+                            class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+                                </path>
+                            </svg>
+                            快速填入
+                        </h3>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-sm text-slate-600 mb-1">商品名稱</label>
+                                <input type="text" id="input-product-name" placeholder="可樂果量販袋"
+                                    class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-sm text-slate-600 mb-1">原價</label>
+                                    <input type="number" id="input-original-price" placeholder="60"
+                                        class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-slate-600 mb-1">特價</label>
+                                    <input type="number" id="input-sale-price" placeholder="39"
+                                        class="w-full px-3 py-2 bg-white border border-red-300 rounded-lg text-red-600 font-bold focus:outline-none focus:ring-2 focus:ring-red-500">
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 素材設定 -->
+                    <section>
+                        <h3
+                            class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01">
+                                </path>
+                            </svg>
+                            素材設定
+                        </h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="add-logo" class="tool-btn">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                                    </path>
+                                </svg>
+                                <span>上傳 Logo</span>
+                            </button>
+                            <button id="reset-template" class="tool-btn">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                                    </path>
+                                </svg>
+                                <span>重置模板</span>
+                            </button>
+                        </div>
+                        <!-- 字型選擇器 -->
+                        <div class="mt-3">
+                            <label class="block text-sm text-slate-600 mb-1 flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6h16M4 12h16m-7 6h7"></path>
+                                </svg>
+                                文字字型
+                            </label>
+                            <select id="font-selector"
+                                class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm">
+                                <optgroup label="內建字型">
+                                    <option value="Noto Sans TC, sans-serif" selected>Noto Sans TC</option>
+                                    <option value="Zen Kaku Gothic New, sans-serif">Zen Kaku Gothic New</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                    </section>
+
+                    <!-- 圖層管理 -->
+                    <section>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3
+                                class="text-sm font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+                                    </path>
+                                </svg>
+                                圖層
+                            </h3>
+                            <div class="relative">
+                                <button id="btn-add-layer" class="add-layer-btn" title="新增圖層">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    </svg>
+                                </button>
+                                <div id="add-layer-menu" class="add-layer-menu hidden">
+                                    <button data-layer-type="text" class="add-layer-option">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M4 6h16M4 12h16m-7 6h7"></path>
+                                        </svg> 文字
+                                    </button>
+                                    <button data-layer-type="rect" class="add-layer-option">
+                                        <span>⬜</span> 矩形
+                                    </button>
+                                    <button data-layer-type="circle" class="add-layer-option">
+                                        <span>⭕</span> 圓形
+                                    </button>
+                                    <button data-layer-type="image" class="add-layer-option">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                            </path>
+                                        </svg> 圖片
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="layers-panel" class="space-y-1">
+                            <p class="text-slate-500 text-sm italic">載入中...</p>
+                        </div>
+                    </section>
+
+
+                </div>
+            </aside>
+
+            <!-- 主畫布區域 -->
+            <main id="canvas-container"
+                class="flex-1 min-w-0 flex items-center justify-center p-8 overflow-hidden bg-[radial-gradient(circle_at_center,_rgba(124,58,237,0.1)_0%,_transparent_70%)]">
+                <div class="relative canvas-scale-wrapper" id="canvas-wrapper">
+                    <!-- 吸附輔助線 -->
+                    <div id="guide-h"
+                        class="absolute left-0 right-0 h-px bg-primary-400 opacity-0 pointer-events-none z-50 transition-opacity">
+                    </div>
+                    <div id="guide-v"
+                        class="absolute top-0 bottom-0 w-px bg-primary-400 opacity-0 pointer-events-none z-50 transition-opacity">
+                    </div>
+
+                    <canvas id="main-canvas" class="rounded-lg shadow-2xl"></canvas>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 專案列表 Modal -->
+    <div id="projects-modal"
+        class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 hidden z-50">
+        <div class="glass-card w-full max-w-5xl max-h-[85vh] rounded-2xl overflow-hidden flex flex-col">
+            <!-- 標題列 -->
+            <div class="p-4 border-b border-slate-700 flex items-center justify-between flex-shrink-0">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+                    </svg>
+                    我的專案
+                </h2>
+                <button id="close-projects-modal" class="text-slate-400 hover:text-white transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 主體內容區 -->
+            <div class="flex flex-1 overflow-hidden">
+                <!-- 左側：資料夾列表 -->
+                <aside class="w-56 border-r border-slate-700 flex flex-col bg-slate-800/30">
+                    <div class="p-3 border-b border-slate-700">
+                        <button id="btn-new-folder"
+                            class="w-full px-3 py-2 text-white rounded-lg transition text-sm flex items-center justify-center gap-2"
+                            style="background: var(--tint);">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            新增資料夾
+                        </button>
+                    </div>
+                    <div id="folders-list" class="flex-1 overflow-y-auto p-2 space-y-1">
+                        <!-- 資料夾列表由 JS 渲染 -->
+                    </div>
+                </aside>
+
+                <!-- 右側：專案網格 -->
+                <main class="flex-1 flex flex-col overflow-hidden">
+                    <div class="p-3 border-b border-slate-700 flex items-center justify-between bg-slate-800/20">
+                        <div class="flex items-center gap-2">
+                            <span id="current-folder-name" class="text-white font-medium">全部專案</span>
+                            <span id="current-folder-count" class="text-sm text-slate-400">(0)</span>
+                        </div>
+                        <button id="btn-new-project"
+                            class="px-3 py-1.5 text-white rounded-lg transition text-sm flex items-center gap-2"
+                            style="background: var(--tint);">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            新建專案
+                        </button>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-4">
+                        <div id="projects-list" class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            <p class="col-span-full text-slate-500 text-center py-8">載入中...</p>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- 批量導入 Modal -->
+    <div id="batch-modal"
+        class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 hidden z-50">
+        <div class="glass-card w-full max-w-4xl max-h-[90vh] rounded-2xl overflow-hidden">
+            <div class="p-6 border-b border-slate-700 flex items-center justify-between">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+                        </path>
+                    </svg>
+                    批量導入
+                </h2>
+                <button id="close-batch-modal" class="text-slate-400 hover:text-white transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto max-h-[70vh]">
+                <div class="grid grid-cols-2 gap-6 mb-6">
+                    <!-- CSV 上傳區 -->
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-400 uppercase mb-3">1. 上傳 CSV 檔案</h3>
+                        <div id="csv-drop-zone"
+                            class="border-2 border-dashed border-slate-600 rounded-xl p-8 text-center hover:border-primary-500 transition cursor-pointer">
+                            <svg class="w-12 h-12 mx-auto text-slate-500 mb-3" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                                </path>
+                            </svg>
+                            <p class="text-slate-400 mb-2">拖放 CSV 檔案至此</p>
+                            <p class="text-slate-500 text-sm">或點擊選擇檔案</p>
+                            <input type="file" id="csv-upload" accept=".csv" class="hidden">
+                        </div>
+                        <button id="btn-download-sample"
+                            class="mt-3 text-sm text-primary-400 hover:text-primary-300 transition">
+                            <svg class="w-4 h-4 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                            下載範例 CSV
+                        </button>
+                    </div>
+
+                    <!-- Logo 設定區 -->
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-400 uppercase mb-3">2. 設定店家 Logo (選填)</h3>
+                        <label
+                            class="block border-2 border-dashed border-slate-600 rounded-xl p-8 text-center hover:border-primary-500 transition cursor-pointer">
+                            <div id="batch-logo-preview"
+                                class="w-24 h-24 mx-auto bg-slate-700 rounded-lg flex items-center justify-center text-slate-500 mb-3">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                                    </path>
+                                </svg>
+                            </div>
+                            <p class="text-slate-400">點擊上傳 Logo</p>
+                            <input type="file" id="batch-logo-upload" accept="image/*" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 預覽表格 -->
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-semibold text-slate-400 uppercase">預覽資料</h3>
+                        <span id="batch-count" class="text-sm text-slate-500">共 0 筆</span>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-lg overflow-hidden max-h-60 overflow-y-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-slate-700/50 sticky top-0">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-slate-400">#</th>
+                                    <th class="px-4 py-2 text-left text-slate-400">商品名稱</th>
+                                    <th class="px-4 py-2 text-left text-slate-400">原價</th>
+                                    <th class="px-4 py-2 text-left text-slate-400">特價</th>
+                                    <th class="px-4 py-2 text-left text-slate-400">備註</th>
+                                </tr>
+                            </thead>
+                            <tbody id="batch-preview-table">
+                                <tr>
+                                    <td colspan="5" class="text-center text-slate-500 py-8">尚未載入資料</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 進度條 -->
+                <div id="batch-progress-container" class="hidden mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-slate-400">生成中...</span>
+                        <span id="batch-progress-text" class="text-slate-400">0 / 0</span>
+                    </div>
+                    <div class="w-full bg-slate-700 rounded-full h-3">
+                        <div id="batch-progress" class="h-3 rounded-full transition-all duration-300"
+                            style="background: var(--tint); width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- 開始按鈕 -->
+                <button id="btn-start-batch"
+                    class="w-full py-4 text-white font-semibold rounded-xl hover:opacity-90 transition text-lg"
+                    style="background: var(--tint);">
+                    <svg class="w-5 h-5 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    開始批量生成
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 畫廊 Modal -->
+    <div id="gallery-modal"
+        class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 hidden z-50">
+        <div class="glass-card w-full max-w-6xl max-h-[90vh] rounded-2xl overflow-hidden">
+            <div class="p-6 border-b border-slate-700 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                            </path>
+                        </svg>
+                        作品畫廊
+                    </h2>
+                    <span id="gallery-count" class="text-sm text-slate-400">0 件作品</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button id="btn-gallery-select-all" class="px-3 py-1.5 text-sm text-white rounded-lg transition"
+                        style="background: var(--tint);">
+                        全選
+                    </button>
+                    <button id="btn-gallery-export"
+                        class="px-4 py-2 text-white rounded-lg transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                        style="background: var(--tint);" disabled>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        批量匯出 (<span id="gallery-selected-count">0</span>)
+                    </button>
+                    <button id="close-gallery-modal" class="text-slate-400 hover:text-white transition">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6 overflow-y-auto max-h-[75vh]">
+                <!-- 搜尋與篩選 -->
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="flex-1 relative">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <input type="text" id="gallery-search" placeholder="搜尋商品名稱..."
+                            class="w-full pl-10 pr-4 py-2 bg-slate-800 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                    <select id="gallery-sort"
+                        class="px-4 py-2 bg-slate-800 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <option value="newest">最新優先</option>
+                        <option value="oldest">最舊優先</option>
+                        <option value="name">名稱排序</option>
+                    </select>
+                </div>
+
+                <!-- 作品網格 -->
+                <div id="gallery-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <p class="col-span-full text-center text-slate-500 py-12">載入中...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 隱藏的檔案上傳 -->
+    <input type="file" id="file-upload" accept="image/*" class="hidden">
+
+
+    <!-- 自訂輸入彈窗 -->
+    <div id="input-modal"
+        class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 hidden z-[60]">
+        <div class="glass-card w-full max-w-md rounded-2xl overflow-hidden">
+            <div class="p-6">
+                <h3 id="input-modal-title" class="text-lg font-bold text-white mb-4"></h3>
+                <input type="text" id="input-modal-input"
+                    class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-primary-500">
+            </div>
+            <div class="flex border-t border-slate-700">
+                <button id="input-modal-cancel"
+                    class="flex-1 px-4 py-3 text-slate-400 hover:bg-slate-700/50 transition">取消</button>
+                <button id="input-modal-confirm"
+                    class="flex-1 px-4 py-3 text-primary-400 font-medium hover:bg-slate-700/50 transition border-l border-slate-700">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 移動專案彈窗 -->
+    <div id="move-modal"
+        class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 hidden z-[60]">
+        <div class="glass-card w-full max-w-sm rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-700">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+                    </svg>
+                    移動專案
+                </h3>
+                <p id="move-modal-project-name" class="text-sm text-slate-400 mt-1"></p>
+            </div>
+            <div class="p-4 max-h-64 overflow-y-auto">
+                <div id="move-modal-folders" class="space-y-2">
+                    <!-- 資料夾選項由 JS 渲染 -->
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-700">
+                <button id="move-modal-cancel"
+                    class="w-full px-4 py-2 text-slate-400 hover:bg-slate-700/50 rounded-lg transition">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 確認刪除彈窗 -->
+    <div id="confirm-modal"
+        class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 hidden z-[60]">
+        <div class="glass-card w-full max-w-sm rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-700">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z">
+                        </path>
+                    </svg> <span id="confirm-modal-title">確認刪除</span>
+                </h3>
+                <p id="confirm-modal-message" class="text-sm text-slate-400 mt-2"></p>
+            </div>
+            <div class="flex border-t border-slate-700">
+                <button id="confirm-modal-cancel"
+                    class="flex-1 px-4 py-3 text-slate-400 hover:bg-slate-700/50 transition">取消</button>
+                <button id="confirm-modal-confirm"
+                    class="flex-1 px-4 py-3 text-red-400 font-medium hover:bg-red-500/20 transition border-l border-slate-700">刪除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增畫布確認彈窗（三選一） -->
+    <div id="new-canvas-modal"
+        class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 hidden z-[60]">
+        <div class="glass-card w-full max-w-sm rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-700">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 inline-block" style="color: var(--tint);" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                        </path>
+                    </svg> 新增畫布
+                </h3>
+                <p class="text-sm text-slate-400 mt-2">目前畫布尚有內容，請選擇操作方式：</p>
+            </div>
+            <div class="flex flex-col border-t border-slate-700">
+                <button id="new-canvas-save" class="px-4 py-3 font-medium transition text-center"
+                    style="color: var(--tint);">儲存後新增</button>
+                <button id="new-canvas-discard"
+                    class="px-4 py-3 text-red-400 font-medium hover:bg-red-500/10 transition text-center border-t border-slate-700">捨棄並新增</button>
+                <button id="new-canvas-cancel"
+                    class="px-4 py-3 text-slate-400 hover:bg-slate-700/50 transition text-center border-t border-slate-700">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 素材管理彈窗 -->
+    <div id="materials-modal"
+        class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center">
+        <div class="bg-slate-900 rounded-2xl w-full max-w-4xl max-h-[85vh] overflow-hidden flex flex-col">
+            <!-- 標題 -->
+            <div class="flex items-center justify-between p-6 border-b border-slate-700">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01">
+                        </path>
+                    </svg> 素材庫
+                </h2>
+                <button id="materials-modal-close"
+                    class="text-slate-400 hover:text-white transition text-2xl">&times;</button>
+            </div>
+
+            <!-- 工具列 -->
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-700/50">
+                <!-- 分類標籤 -->
+                <div class="flex gap-2">
+                    <button class="material-tab active px-4 py-2 rounded-lg text-white text-sm font-medium transition"
+                        style="background: var(--tint);" data-type="">全部</button>
+                    <button
+                        class="material-tab px-4 py-2 rounded-lg bg-slate-700 text-slate-300 hover:bg-slate-600 text-sm font-medium transition"
+                        data-type="background">背景</button>
+                    <button
+                        class="material-tab px-4 py-2 rounded-lg bg-slate-700 text-slate-300 hover:bg-slate-600 text-sm font-medium transition"
+                        data-type="logo">Logo</button>
+                    <button
+                        class="material-tab px-4 py-2 rounded-lg bg-slate-700 text-slate-300 hover:bg-slate-600 text-sm font-medium transition"
+                        data-type="decoration">裝飾</button>
+                </div>
+
+                <!-- 上傳按鈕 -->
+                <div>
+                    <input type="file" id="material-file-input" accept="image/*" class="hidden">
+                    <button id="material-upload-btn"
+                        class="px-4 py-2 text-white rounded-lg flex items-center gap-2 text-sm font-medium transition"
+                        style="background: var(--tint);">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                        </svg>
+                        上傳素材
+                    </button>
+                </div>
+            </div>
+
+            <!-- 素材列表 -->
+            <div class="flex-1 overflow-y-auto p-6">
+                <div id="materials-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    <!-- 素材卡片由 JS 生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 素材類型選擇彈窗 -->
+    <div id="material-type-modal" class="hidden fixed inset-0 bg-black/60 z-[60] flex items-center justify-center">
+        <div class="bg-slate-800 rounded-xl p-6 w-80">
+            <h3 class="text-lg font-semibold text-white mb-4">選擇素材類型</h3>
+            <select id="material-type-select"
+                class="w-full px-4 py-2 bg-slate-700 text-white rounded-lg border border-slate-600 focus:border-primary-500 outline-none mb-4">
+                <option value="decoration">裝飾元素</option>
+                <option value="logo">Logo</option>
+                <option value="background">背景圖</option>
+            </select>
+            <div class="flex gap-2">
+                <button onclick="document.getElementById('material-type-modal').classList.add('hidden')"
+                    class="flex-1 px-4 py-2 bg-slate-600 hover:bg-slate-500 text-white rounded-lg transition">取消</button>
+                <button id="material-upload-confirm" class="flex-1 px-4 py-2 text-white rounded-lg transition"
+                    style="background: var(--tint);">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知 -->
+    <div id="toast"
+        class="fixed bottom-6 left-1/2 -translate-x-1/2 px-6 py-3 rounded-full text-white font-medium opacity-0 pointer-events-none transition-all duration-300 transform translate-y-4 z-50">
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/fonts.js"></script>
+    <script src="/js/subscription.js"></script>
+    <script src="/js/profile.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/editor.js"></script>
+    <script src="/js/batch.js"></script>
+    <script src="/js/gallery.js"></script>
+    <script src="/js/projects.js"></script>
+    <script src="/js/materials.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+
+</html>
